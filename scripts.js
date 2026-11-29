@@ -1,134 +1,196 @@
-const SUPABASE_URL = 'https://rujcltpfugvsvqhvlbft.supabase.co';
-const SUPABASE_ANON_KEY = 'sb_publishable_h6YR_dDHKOUNw0WI9ZFqxw_bsa_6Suj';
+
+(() => {
+  'use strict';
+
+  document.documentElement.classList.add('js');
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 
-let _supabase = null;
-if (typeof supabase !== 'undefined') {
-    const { createClient } = supabase;
-    _supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-}
 
-document.addEventListener('DOMContentLoaded', () => {
+  const audio = document.getElementById('soundtrack');
+  const sound = document.getElementById('sound');
+  const soundState = document.getElementById('sound-state');
+  const hintIcon = document.getElementById('hint-icon');
+  const hintText = document.getElementById('hint-text');
+
+  let hasStarted = false;
+
+  if (audio) {
+    audio.loop = true;
+    audio.volume = 0.6;
+  }
+
+  function syncSoundUI() {
+    const playing = Boolean(audio) && !audio.paused && !audio.ended;
+
+    document.body.classList.toggle('is-playing', playing);
+
+    if (sound) {
+      sound.setAttribute('aria-pressed', String(playing));
+      sound.setAttribute('aria-label', playing ? 'Pause soundtrack' : 'Play soundtrack');
+    }
+
+    if (soundState) {
+      soundState.textContent = playing ? 'ON' : hasStarted ? 'PAUSED' : 'PLAY';
+    }
+
+    if (hintIcon) {
+      hintIcon.textContent = playing ? '❚❚' : '▶';
+    }
+
+    if (hintText) {
+      hintText.textContent = playing
+        ? 'NOW PLAYING — CLICK ANYWHERE TO PAUSE'
+        : hasStarted
+          ? 'PAUSED — CLICK ANYWHERE TO RESUME'
+          : 'CLICK ANYWHERE TO START THE TAPE';
+    }
+  }
+
+  function playAudio() {
+    if (!audio) return;
+
+    const attempt = audio.play();
+
+    if (attempt && typeof attempt.catch === 'function') {
+      attempt.catch(() => {
+        if (soundState) soundState.textContent = 'BLOCKED';
+      });
+    }
+  }
+
+  if (audio) {
+    audio.addEventListener('play', () => {
+      hasStarted = true;
+      syncSoundUI();
+    });
+    audio.addEventListener('pause', syncSoundUI);
+    audio.addEventListener('error', () => {
+      if (soundState) soundState.textContent = 'ERROR';
+    });
+
+    syncSoundUI();
+  }
+
+  function spawnRipple(event) {
+    if (reduceMotion.matches) return;
+    if (event.detail === 0) return;
+
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.left = `${event.clientX}px`;
+    ripple.style.top = `${event.clientY}px`;
+    document.body.appendChild(ripple);
+
+    const remove = () => ripple.remove();
+    ripple.addEventListener('animationend', remove, { once: true });
+    window.setTimeout(remove, 1100);
+  }
+
+  document.addEventListener('click', (event) => {
+    spawnRipple(event);
+
+    if (!audio) return;
+
+    if (audio.paused) {
+      playAudio();
+    } else {
+      audio.pause();
+    }
+  });
 
  
-    const bgAudio = document.getElementById('bg-music');
-    const rangerAudio = document.getElementById('ranger-audio');
-    const victoryAudio = document.getElementById('victory-audio');
-    
-    let isPlaying = false;
-    let lockBgMusic = false; 
 
-    function startAudio() {
-        if (lockBgMusic) return;
+  const TEXT = "I got one word or two, to say about the things that you do. You tell all those lies, about the good things that we can have if we close our eyes. Do what you want to do, and go where you going to. Think for yoursel cause I won't be there with you.";
 
-        if (!isPlaying && bgAudio) {
-            bgAudio.play().then(() => {
-                isPlaying = true;
-            }).catch(error => {
-                console.log("Aguardando interação para reproduzir o áudio:", error);
-            });
-        }
+  const section = document.getElementById('transmission');
+  const content = document.getElementById('typewriter-content');
+  const ghost = document.getElementById('typewriter-ghost');
+  const fill = document.getElementById('decode-fill');
+  const percent = document.getElementById('decode-percent');
+  const status = document.getElementById('decode-status');
+  const typewriter = document.querySelector('.typewriter');
+
+  if (ghost) ghost.textContent = TEXT;
+
+  let started = false;
+  let finished = false;
+
+  function setProgress(value) {
+    if (fill) fill.style.width = `${value}%`;
+    if (percent) percent.textContent = `${String(value).padStart(2, '0')}%`;
+  }
+
+  function finishTyping() {
+    if (finished) return;
+    finished = true;
+
+    setProgress(100);
+    if (typewriter) typewriter.classList.add('is-complete');
+
+    if (status) {
+      status.classList.add('is-complete');
+      status.innerHTML = '<i class="dot dot--green"></i> COMPLETE';
+    }
+  }
+
+  function startTyping() {
+    if (started) return;
+    started = true;
+
+    if (section) section.classList.add('is-visible');
+    if (!content) return;
+
+    if (reduceMotion.matches) {
+      content.textContent = TEXT;
+      finishTyping();
+      return;
     }
 
-    window.addEventListener('click', startAudio);
-    window.addEventListener('keydown', startAudio);
+    let index = 0;
 
+    const tick = () => {
+      index += 1;
+      content.textContent = TEXT.slice(0, index);
+      setProgress(Math.round((index / TEXT.length) * 100));
 
+      if (index >= TEXT.length) {
+        finishTyping();
+        return;
+      }
 
-    const commentForm = document.getElementById('comment-form');
-    const commentsList = document.getElementById('comments-list');
+      const char = TEXT.charAt(index - 1);
+      let delay = 22 + Math.random() * 20;
 
-    if (commentForm && _supabase) {
-        fetchComments();
+      if (/[.,!?]/.test(char)) {
+        delay = 280 + Math.random() * 170;
+      } else if (char === ' ') {
+        delay = 38 + Math.random() * 32;
+      }
 
-        commentForm.addEventListener('submit', async (e) => {
-            e.preventDefault();
+      window.setTimeout(tick, delay);
+    };
 
-            const nickname = document.getElementById('nickname').value;
-            const commentText = document.getElementById('comment').value;
+    window.setTimeout(tick, 420);
+  }
 
-            const submitBtn = commentForm.querySelector('.submit-btn');
-            const originalBtnText = submitBtn.textContent;
-            submitBtn.textContent = 'Enviando...';
-            submitBtn.disabled = true;
+  if (section && content) {
+    if ('IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (!entry.isIntersecting) return;
+            startTyping();
+            observer.disconnect();
+          });
+        },
+        { threshold: 0.3, rootMargin: '-5% 0px -5% 0px' }
+      );
 
-            const { error } = await _supabase
-                .from('comments')
-                .insert([{ nickname: nickname, comment: commentText }]);
-
-            if (error) {
-                console.error('Erro ao enviar comentário:', error);
-                alert('Erro ao enviar comentário. Tente novamente.');
-            } else {
-                commentForm.reset();
-                fetchComments(); 
-            }
-
-            submitBtn.textContent = originalBtnText;
-            submitBtn.disabled = false;
-        });
+      observer.observe(section);
+    } else {
+      startTyping();
     }
-
-    async function fetchComments() {
-        if (!commentsList || !_supabase) return;
-
-        const { data, error } = await _supabase
-            .from('comments')
-            .select('*')
-            .order('created_at', { ascending: false });
-
-        if (error) {
-            console.error('Erro ao buscar comentários:', error);
-            commentsList.innerHTML = '<p style="color: #F97316;">Erro ao carregar comentários.</p>';
-            return;
-        }
-
-        commentsList.innerHTML = '';
-
-        if (data.length === 0) {
-            commentsList.innerHTML = '<p style="color: #FED7AA; font-family: sans-serif;">Nenhum comentário ainda. Seja o primeiro a comentar!</p>';
-            return;
-        }
-
-        data.forEach((item) => {
-            const commentCard = document.createElement('div');
-            commentCard.style.cssText = `
-                background-color: #000000;
-                border: 1px solid #7C2D12;
-                padding: 20px;
-                border-radius: 8px;
-                box-shadow: 0 0 10px rgba(194, 65, 12, 0.2);
-            `;
-
-            const dateFormatted = new Date(item.created_at).toLocaleDateString('pt-BR', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit'
-            });
-
-            commentCard.innerHTML = `
-                <div style="display: flex; justify-content: space-between; margin-bottom: 8px;">
-                    <strong style="font-family: 'MedievalSharp', cursive; color: #F97316; font-size: 1.1rem;">${escapeHtml(item.nickname)}</strong>
-                    <span style="font-family: sans-serif; font-size: 0.8rem; color: #888;">${dateFormatted}</span>
-                </div>
-                <p style="font-family: sans-serif; color: #FFFFFF; font-size: 0.95rem; line-height: 1.4; word-break: break-word;">${escapeHtml(item.comment)}</p>
-            `;
-
-            commentsList.appendChild(commentCard);
-        });
-    }
-
- 
-    function escapeHtml(text) {
-        const map = {
-            '&': '&amp;',
-            '<': '&lt;',
-            '>': '&gt;',
-            '"': '&quot;',
-            "'": '&#039;'
-        };
-        return text.replace(/[&<>"']/g, function(m) { return map[m]; });
-    }
-});
+  }
+})();
