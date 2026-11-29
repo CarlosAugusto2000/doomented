@@ -1,125 +1,179 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Doomented</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Jacquard+12&family=MedievalSharp&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Doomented — Survival Horror Archive</title>
+  <meta name="description" content="Doomented is a sealed archive of survival horror evidence, vital signs and transmissions. Click anywhere to start the tape." />
+  <meta name="theme-color" content="#070708" />
+  <meta name="color-scheme" content="dark" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Doomented — Survival Horror Archive" />
+  <meta property="og:description" content="A sealed archive of survival horror evidence, vital signs and transmissions." />
+  <meta property="og:image" content="residentevil.webp" />
+  <link rel="icon" href="fine.gif" type="image/gif" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+  <noscript>
+    <style>
+      .typewriter__ghost { visibility: visible; }
+      .typewriter__text { display: none; }
+    </style>
+  </noscript>
 </head>
 <body>
+  <div class="grain" aria-hidden="true"></div>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
 
-    <audio id="bg-music" src="re1.mp3" loop></audio>
-    <audio id="ranger-audio" src="ranger.mp3"></audio>
-    <audio id="victory-audio" src="victory.mp3"></audio>
-    <header class="navbar">
-        <div class="logo-greetings">Greetings Mortal</div>
-        <nav class="nav-links-center">
-            <a href="#section1" class="nav-link-item">Home</a>
-            <a href="#section2" class="nav-link-item">About me</a>
-            <a href="#section3" class="nav-link-item">Working</a>
-         
-        </nav>
-        <div class="navbar-right">
-            <a href="comments.html" class="btn-comment">Leave your comment</a>
+  <audio id="soundtrack" src="re1.mp3" loop preload="auto"></audio>
+
+  <header class="masthead">
+    <div class="signal" aria-label="Vital signs monitor">
+      <div class="signal__glow" aria-hidden="true"></div>
+      <img
+        class="signal__gif"
+        src="fine.gif"
+        alt="Animated CRT heart monitor showing a heartbeat and the word Fine"
+        decoding="async"
+      />
+      <div class="signal__hud">
+        <span class="signal__hud-item">R.P.D. — MEDICAL ARCHIVE</span>
+        <span class="signal__hud-item signal__hud-item--center">
+          <i class="dot dot--green"></i> VITALS STABLE
+        </span>
+        <span class="signal__hud-item">REC <i class="dot dot--red"></i></span>
+      </div>
+      <div class="signal__beam" aria-hidden="true"></div>
+    </div>
+
+    <div class="masthead__inner">
+      <p class="kicker">
+        <span class="kicker__line" aria-hidden="true"></span>
+        <span>CASE FILE № 001 — SURVIVAL HORROR</span>
+        <span class="kicker__line" aria-hidden="true"></span>
+      </p>
+
+      <h1 class="title">Doomented</h1>
+
+      <p class="tagline">
+        An archive of everything that should have stayed <em>buried</em>.
+      </p>
+
+      <figure class="evidence">
+        <div class="evidence__frame">
+          <span class="evidence__corner evidence__corner--tl" aria-hidden="true"></span>
+          <span class="evidence__corner evidence__corner--tr" aria-hidden="true"></span>
+          <span class="evidence__corner evidence__corner--bl" aria-hidden="true"></span>
+          <span class="evidence__corner evidence__corner--br" aria-hidden="true"></span>
+          <img
+            src="residentevil.webp"
+            alt="Three figures standing in the grand hall of the Resident Evil mansion"
+            width="798"
+            height="461"
+            decoding="async"
+          />
+          <span class="evidence__stamp" aria-hidden="true">CLASSIFIED</span>
         </div>
-    </header>
-    <main class="scroll-container">
-        <section class="section" id="section1">
-            <div class="section-content">
-               
-                
-                <h1 class="main-title">Doomented</h1>
-             
-                <div class="hero-image-container">
-                    <img src="residentevil.webp" alt="Resident Evil" class="hero-resident-img">
-                </div>
-                </div>
-            
-        </section>
-        <section class="section" id="section2">
-            <div class="section-content">
-                <div class="section-header-row">
-                    <div>
-                        <div class="badge-tag">HERETIC!</div>
-                        <h2 class="section-title">3 Things I love</h2>
-                    </div>
-                    <a href="#section2" class="section-top-link">Read this!</a>
-                </div>
+        <figcaption class="evidence__meta">
+          <span>FIG. 01 — MANSION HALL</span>
+          <span>03:14 AM / 35MM</span>
+        </figcaption>
+      </figure>
 
-                <div class="card-grid-3">
-                    <div class="pillar-card">
-                        <div class="pillar-icon"></div>
-                        <span class="pillar-number">01</span>
-                        <h3 class="card-title">Rock n' Roll!</h3>
-                        <p class="card-text">All kind of rock n' roll, pop rock, heavy metal, thrash, death and doom metal, grunge.</p>
-                        <div class="pillar-tags">
-                            <span>The Beatles</span> <span>Black Sabbath</span>         
-                    </div>
-                    </div>
+      <p class="hint" id="hint">
+        <span class="hint__icon" id="hint-icon" aria-hidden="true">▶</span>
+        <span id="hint-text">CLICK ANYWHERE TO START THE TAPE</span>
+      </p>
 
-                    <div class="pillar-card">
-                        <div class="pillar-icon"></div>
-                        <span class="pillar-number">02</span>
-                        <h3 class="card-title">Videogames</h3>
-                        <p class="card-text">Especially shooters, but also Survival Horror like RESIDENT EVIL</p>
-                        <div class="pillar-tags">
-                            <span>DOOM</span> <span>QUAKE III ARENA</span> <span>RESIDENT EVIL</span>
-                        </div>
-                        
-                    </div>
+      <a class="scroll-cue" href="#transmission">
+        <span>SCROLL TO DECRYPT</span>
+        <span class="scroll-cue__arrow" aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </header>
 
-                    <div class="pillar-card">
-                        <div class="pillar-icon"></div>
-                        <span class="pillar-number">03</span>
-                        <h3 class="card-title">Women</h3>
-                        <p class="card-text">No need to explain xD</p>
-                        <div class="pillar-tags">
-                            <span>I</span> <span>LUV</span> <span>Y'ALL</span>
-                        </div>
-                       
-                    </div>
-                </div>
-            </div>
-        </section>
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker__track">
+      <div class="ticker__group">
+        <span>DO NOT OPEN</span><span class="ticker__sep">✕</span>
+        <span>CASE FILE 001</span><span class="ticker__sep">✕</span>
+        <span>SURVIVAL HORROR</span><span class="ticker__sep">✕</span>
+        <span>RACCOON CITY</span><span class="ticker__sep">✕</span>
+        <span>SIGNAL LOST</span><span class="ticker__sep">✕</span>
+      </div>
+      <div class="ticker__group">
+        <span>DO NOT OPEN</span><span class="ticker__sep">✕</span>
+        <span>CASE FILE 001</span><span class="ticker__sep">✕</span>
+        <span>SURVIVAL HORROR</span><span class="ticker__sep">✕</span>
+        <span>RACCOON CITY</span><span class="ticker__sep">✕</span>
+        <span>SIGNAL LOST</span><span class="ticker__sep">✕</span>
+      </div>
+    </div>
+  </div>
 
-    
-        <section class="section" id="section3">
-            <div class="section-content">
-                <div class="section-split-layout">
-                    <div class="split-left">
-                        <div class="badge-tag">TRAINING</div>
-                        <h2 class="section-title">This is a training page</h2>
-                        <p class="para-text">
-                            Recently I started to study html, css and javascript. I've been very into that this last months. It's really nice to see how things work, but also strange the amount of code lines I need to write just to make this small page lol.
-                        </p>  
-                    </div>
-                    <div class="split-right-grid">
-                        <div class="feature-card">
-                            <div class="feature-icon"></div>
-                            <h3 class="card-title-sm">Typescript</h3>
-                            <p class="card-text-sm">Still learning, will soon be implemented in here :p</p>
-                        </div>
-                        <div class="feature-card">
-                            <div class="feature-icon"></div>
-                            <h3 class="card-title-sm">Next.js</h3>
-                            <p class="card-text-sm">It has been kind of frustrating work, that huge amount of dependencies installed in my VS Code. It gives me nightmares</p>
-                        </div>
-                      <div class="feature-card">
-                            <div class="feature-icon"></div>
-                            <h3 class="card-title-sm">Music events in my page</h3>
-                            <p class="card-text-sm">Back in the 2000s as a kid, I remember it being quite common to encounter pages that would start playing music the moment you arrived, and it wouldn't stop. Unfortunately, modern-day browsers block this, so I had to improvise as best I could.
-                        </div>
-                        
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-    </main>
+  <main>
+    <section class="transmission" id="transmission">
+      <span class="transmission__ghost" aria-hidden="true">02</span>
 
-    <script src="scripts.js"></script>
+      <div class="transmission__inner">
+        <header class="section-head">
+          <span class="section-head__index">02</span>
+          <div class="section-head__titles">
+            <p class="section-head__label">TRANSMISSION</p>
+            <h2 class="section-head__title">The message</h2>
+          </div>
+          <span class="section-head__status" id="decode-status">
+            <i class="dot dot--green"></i> DECRYPTING
+          </span>
+        </header>
+
+        <p class="sr-only">I got one word or two, to say about the things that you do. You tell all those lies, about the good things that we can have if we close our eyes. Do what you want to do, and go where you going to. Think for yoursel cause I won't be there with you.</p>
+
+        <div class="typewriter">
+          <span class="typewriter__mark" aria-hidden="true">“</span>
+          <div class="typewriter__stage">
+            <p class="typewriter__ghost" id="typewriter-ghost" aria-hidden="true">I got one word or two, to say about the things that you do. You tell all those lies, about the good things that we can have if we close our eyes. Do what you want to do, and go where you going to. Think for yoursel cause I won't be there with you.</p>
+            <p class="typewriter__text" aria-hidden="true">
+              <span id="typewriter-content"></span><span class="typewriter__caret" aria-hidden="true"></span>
+            </p>
+          </div>
+        </div>
+
+        <div class="decode">
+          <div class="decode__meta">
+            <span>DECRYPTION PROGRESS</span>
+            <span id="decode-percent">00%</span>
+          </div>
+          <div class="decode__track">
+            <span class="decode__fill" id="decode-fill"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>DOOMENTED © 2026</span>
+    <span class="footer__mid">ALL FILES SEALED</span>
+    <span>RACCOON CITY, USA</span>
+  </footer>
+
+  <button class="sound" id="sound" type="button" aria-pressed="false" aria-label="Play soundtrack" title="Click anywhere to play or pause the soundtrack">
+    <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <span class="sound__text">
+      <span class="sound__label">SOUND</span>
+      <span class="sound__state" id="sound-state" aria-live="polite">PLAY</span>
+    </span>
+  </button>
+
+  <script src="scripts.js"></script>
 </body>
 </html>
