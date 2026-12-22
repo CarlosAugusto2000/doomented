@@ -1,196 +1,158 @@
-
-(() => {
+(function () {
   'use strict';
 
-  document.documentElement.classList.add('js');
+  var prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  var audio = document.getElementById('music');
+  var musicButton = document.getElementById('music-toggle');
+  var musicLabel = document.getElementById('music-label');
 
-  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (audio && musicButton && musicLabel) {
+    var LABEL_IDLE = 'Tocar música';
+    var LABEL_PLAYING = 'Pausar música';
+    var LABEL_ERROR = 'Áudio indisponível';
+    var ERROR_TITLE = 'Não foi possível tocar aic.mp3. Verifique se o arquivo está na mesma pasta da página.';
 
+    var hasError = false;
+    var wantsToPlay = false;
 
-
-  const audio = document.getElementById('soundtrack');
-  const sound = document.getElementById('sound');
-  const soundState = document.getElementById('sound-state');
-  const hintIcon = document.getElementById('hint-icon');
-  const hintText = document.getElementById('hint-text');
-
-  let hasStarted = false;
-
-  if (audio) {
     audio.loop = true;
-    audio.volume = 0.6;
+
+    var renderMusicState = function (isPlaying) {
+      musicButton.classList.toggle('is-playing', isPlaying);
+      musicButton.setAttribute('aria-pressed', String(isPlaying));
+
+      if (hasError) {
+        return;
+      }
+
+      musicLabel.textContent = isPlaying ? LABEL_PLAYING : LABEL_IDLE;
+      musicButton.removeAttribute('title');
+    };
+
+    var showAudioError = function () {
+      hasError = true;
+      wantsToPlay = false;
+      renderMusicState(false);
+      musicLabel.textContent = LABEL_ERROR;
+      musicButton.setAttribute('title', ERROR_TITLE);
+    };
+
+    var clearAudioError = function () {
+      if (!hasError) {
+        return;
+      }
+
+      hasError = false;
+      musicLabel.textContent = LABEL_IDLE;
+      musicButton.removeAttribute('title');
+    };
+
+    var toggleMusic = function () {
+      if (wantsToPlay) {
+        wantsToPlay = false;
+        audio.pause();
+        return;
+      }
+
+      clearAudioError();
+      wantsToPlay = true;
+
+      if (audio.ended) {
+        audio.currentTime = 0;
+      }
+
+      var playPromise = audio.play();
+
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(function (error) {
+          if (error && error.name === 'AbortError') {
+            return;
+          }
+          showAudioError();
+        });
+      }
+    };
+
+    musicButton.addEventListener('click', toggleMusic);
+
+
+    audio.addEventListener('play', function () {
+      renderMusicState(true);
+    });
+
+    audio.addEventListener('pause', function () {
+      renderMusicState(false);
+    });
+
+    audio.addEventListener('ended', function () {
+      audio.currentTime = 0;
+      wantsToPlay = true;
+      var playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(function () {
+          showAudioError();
+        });
+      }
+    });
+
+    audio.addEventListener('error', showAudioError);
+
+    renderMusicState(false);
   }
 
-  function syncSoundUI() {
-    const playing = Boolean(audio) && !audio.paused && !audio.ended;
+  var revealItems = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+  var revealObserver = null;
+  var revealPrimed = false;
 
-    document.body.classList.toggle('is-playing', playing);
-
-    if (sound) {
-      sound.setAttribute('aria-pressed', String(playing));
-      sound.setAttribute('aria-label', playing ? 'Pause soundtrack' : 'Play soundtrack');
-    }
-
-    if (soundState) {
-      soundState.textContent = playing ? 'ON' : hasStarted ? 'PAUSED' : 'PLAY';
-    }
-
-    if (hintIcon) {
-      hintIcon.textContent = playing ? '❚❚' : '▶';
-    }
-
-    if (hintText) {
-      hintText.textContent = playing
-        ? 'NOW PLAYING — CLICK ANYWHERE TO PAUSE'
-        : hasStarted
-          ? 'PAUSED — CLICK ANYWHERE TO RESUME'
-          : 'CLICK ANYWHERE TO START THE TAPE';
-    }
+  function showItem(item) {
+    item.classList.add('is-visible');
   }
 
-  function playAudio() {
-    if (!audio) return;
+  function primeReveal() {
+    if (revealPrimed || prefersReducedMotion.matches || !revealObserver) {
+      return;
+    }
 
-    const attempt = audio.play();
+    revealPrimed = true;
+    var fold = window.innerHeight;
 
-    if (attempt && typeof attempt.catch === 'function') {
-      attempt.catch(() => {
-        if (soundState) soundState.textContent = 'BLOCKED';
+    revealItems.forEach(function (item) {
+      if (item.classList.contains('is-visible')) {
+        return;
+      }
+
+      if (item.getBoundingClientRect().top > fold) {
+        item.classList.add('is-primed');
+      }
+    });
+  }
+
+  if (revealItems.length) {
+    if (prefersReducedMotion.matches || !('IntersectionObserver' in window)) {
+      revealItems.forEach(showItem);
+    } else {
+      revealObserver = new IntersectionObserver(function (entries, observer) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) {
+            return;
+          }
+          showItem(entry.target);
+          observer.unobserve(entry.target);
+        });
+      }, {
+        threshold: 0.08,
+        rootMargin: '0px 0px -5% 0px'
+      });
+
+      revealItems.forEach(function (item) {
+        revealObserver.observe(item);
       });
     }
   }
 
-  if (audio) {
-    audio.addEventListener('play', () => {
-      hasStarted = true;
-      syncSoundUI();
-    });
-    audio.addEventListener('pause', syncSoundUI);
-    audio.addEventListener('error', () => {
-      if (soundState) soundState.textContent = 'ERROR';
-    });
-
-    syncSoundUI();
-  }
-
-  function spawnRipple(event) {
-    if (reduceMotion.matches) return;
-    if (event.detail === 0) return;
-
-    const ripple = document.createElement('span');
-    ripple.className = 'ripple';
-    ripple.style.left = `${event.clientX}px`;
-    ripple.style.top = `${event.clientY}px`;
-    document.body.appendChild(ripple);
-
-    const remove = () => ripple.remove();
-    ripple.addEventListener('animationend', remove, { once: true });
-    window.setTimeout(remove, 1100);
-  }
-
-  document.addEventListener('click', (event) => {
-    spawnRipple(event);
-
-    if (!audio) return;
-
-    if (audio.paused) {
-      playAudio();
-    } else {
-      audio.pause();
+  window.addEventListener('scroll', function () {
+    if (window.scrollY > 0) {
+      primeReveal();
     }
-  });
-
- 
-
-  const TEXT = "I got one word or two, to say about the things that you do. You tell all those lies, about the good things that we can have if we close our eyes. Do what you want to do, and go where you going to. Think for yoursel cause I won't be there with you.";
-
-  const section = document.getElementById('transmission');
-  const content = document.getElementById('typewriter-content');
-  const ghost = document.getElementById('typewriter-ghost');
-  const fill = document.getElementById('decode-fill');
-  const percent = document.getElementById('decode-percent');
-  const status = document.getElementById('decode-status');
-  const typewriter = document.querySelector('.typewriter');
-
-  if (ghost) ghost.textContent = TEXT;
-
-  let started = false;
-  let finished = false;
-
-  function setProgress(value) {
-    if (fill) fill.style.width = `${value}%`;
-    if (percent) percent.textContent = `${String(value).padStart(2, '0')}%`;
-  }
-
-  function finishTyping() {
-    if (finished) return;
-    finished = true;
-
-    setProgress(100);
-    if (typewriter) typewriter.classList.add('is-complete');
-
-    if (status) {
-      status.classList.add('is-complete');
-      status.innerHTML = '<i class="dot dot--green"></i> COMPLETE';
-    }
-  }
-
-  function startTyping() {
-    if (started) return;
-    started = true;
-
-    if (section) section.classList.add('is-visible');
-    if (!content) return;
-
-    if (reduceMotion.matches) {
-      content.textContent = TEXT;
-      finishTyping();
-      return;
-    }
-
-    let index = 0;
-
-    const tick = () => {
-      index += 1;
-      content.textContent = TEXT.slice(0, index);
-      setProgress(Math.round((index / TEXT.length) * 100));
-
-      if (index >= TEXT.length) {
-        finishTyping();
-        return;
-      }
-
-      const char = TEXT.charAt(index - 1);
-      let delay = 22 + Math.random() * 20;
-
-      if (/[.,!?]/.test(char)) {
-        delay = 280 + Math.random() * 170;
-      } else if (char === ' ') {
-        delay = 38 + Math.random() * 32;
-      }
-
-      window.setTimeout(tick, delay);
-    };
-
-    window.setTimeout(tick, 420);
-  }
-
-  if (section && content) {
-    if ('IntersectionObserver' in window) {
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            if (!entry.isIntersecting) return;
-            startTyping();
-            observer.disconnect();
-          });
-        },
-        { threshold: 0.3, rootMargin: '-5% 0px -5% 0px' }
-      );
-
-      observer.observe(section);
-    } else {
-      startTyping();
-    }
-  }
+  }, { passive: true });
 })();
